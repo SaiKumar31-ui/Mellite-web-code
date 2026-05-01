@@ -1,25 +1,33 @@
-import logo from './logo.svg';
-import './App.css';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { CartProvider } from './context/CartContext';
+import Navbar from './components/Navbar';
+import Cart from './components/Cart';
+import Home from './pages/Home';
+import Order from './pages/Order';
+import Admin from './pages/Admin';
+import Login from './pages/Login';
+import OrderHistory from './pages/OrderHistory';
 
-function App() {
+export default function App() {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <CartProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="*" element={
+            <>
+              <Navbar />
+              <Cart />
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/order" element={<Order />} />
+                <Route path="/order-history" element={<OrderHistory />} />
+                <Route path="/admin" element={<Admin />} />
+              </Routes>
+            </>
+          } />
+        </Routes>
+      </BrowserRouter>
+    </CartProvider>
   );
 }
-
-export default App;
