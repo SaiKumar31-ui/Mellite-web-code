@@ -1,9 +1,9 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useCart } from '../context/CartContext';
 import { SITE, CONTACT, FOOTER } from '../siteConfig';
 
 const allProducts = [
-  { id: 1, name: 'Ragi Laddu', category: 'Snacks', price: 180, emoji: '🟤', desc: 'Traditional finger millet sweet balls' },
+  { id: 1, name: 'Ragi Laddu', category: 'Snacks', price: 180, emoji: '🟤', img: '/ragi-laddu.jpg', desc: 'Traditional finger millet sweet balls' },
   { id: 2, name: 'Jowar Murukku', category: 'Snacks', price: 120, emoji: '🌀', desc: 'Crispy sorghum spirals, lightly spiced' },
   { id: 3, name: 'Bajra Chikki', category: 'Snacks', price: 100, emoji: '🍫', desc: 'Pearl millet jaggery brittle' },
   { id: 4, name: 'Foxtail Millet Idli Mix', category: 'Ready Mixes', price: 220, emoji: '🫙', desc: 'Just add water, steam and serve' },
@@ -15,15 +15,15 @@ const allProducts = [
 ];
 
 const millets = [
-  { name: 'Foxtail Millet', telugu: 'కొర్రలు', benefit: 'Controls blood sugar', emoji: '🌾' },
-  { name: 'Finger Millet', telugu: 'రాగులు', benefit: 'Calcium powerhouse', emoji: '🟤' },
-  { name: 'Pearl Millet', telugu: 'సజ్జలు', benefit: 'Boosts immunity', emoji: '💛' },
-  { name: 'Sorghum', telugu: 'జొన్నలు', benefit: 'Heart healthy grain', emoji: '🌿' },
-  { name: 'Kodo Millet', telugu: 'అరికెలు', benefit: 'Aids digestion', emoji: '🫙' },
-  { name: 'Little Millet', telugu: 'సామలు', benefit: 'Weight management', emoji: '🌱' },
-  { name: 'Barnyard Millet', telugu: 'ఊదలు', benefit: 'Rich in iron', emoji: '🍃' },
-  { name: 'Browntop Millet', telugu: 'అండుకొర్రలు', benefit: 'Detox & cleanse', emoji: '🟫' },
-  { name: 'Proso Millet', telugu: 'వరిగలు', benefit: 'High protein', emoji: '🫘' },
+  { name: 'Barnyard Millet', telugu: 'ఊదలు',        benefit: 'Rich in iron',         pos: '28% 22%',  size: '380%' },
+  { name: 'Little Millet',   telugu: 'సామలు',        benefit: 'Weight management',   pos: '72% 22%',  size: '380%' },
+  { name: 'Foxtail Millet',  telugu: 'కొర్రలు',       benefit: 'Controls blood sugar', pos: '10% 52%',  size: '380%' },
+  { name: 'Finger Millet',   telugu: 'రాగులు',       benefit: 'Calcium powerhouse',  localImg: '/ragi-laddu.jpg' },
+  { name: 'Kodo Millet',     telugu: 'అరికెలు',      benefit: 'Aids digestion',      pos: '90% 52%',  size: '380%' },
+  { name: 'Pearl Millet',    telugu: 'సజ్జలు',       benefit: 'Boosts immunity',     pos: '20% 82%',  size: '380%' },
+  { name: 'Sorghum/Jowar',   telugu: 'జొన్నలు',      benefit: 'Heart healthy grain', pos: '70% 82%',  size: '380%' },
+  { name: 'Browntop Millet', telugu: 'అండుకొర్రలు', benefit: 'Detox and cleanse',   pos: '50% 52%',  size: '380%' },
+  { name: 'Proso Millet',    telugu: 'వరిగలు',       benefit: 'High protein',        pos: '28% 22%',  size: '380%' },
 ];
 
 const grainBgs = [
@@ -48,16 +48,28 @@ const arrowBtn = {
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState('All');
-  const [contactOpen, setContactOpen] = useState(true);
-  const { addToCart, cart } = useCart();
+  const { addToCart, cart, products } = useCart();
   const milletsRef = useRef(null);
   const categories = ['All', 'Snacks', 'Ready Mixes', 'Organic Grains'];
-  const filtered = activeTab === 'All' ? allProducts : allProducts.filter(p => p.category === activeTab);
+  const filtered = activeTab === 'All' ? products : products.filter(p => p.category === activeTab);
   const inCart = (id) => cart.some(i => i.id === id);
 
   const scrollMillets = (dir) => {
     if (milletsRef.current) milletsRef.current.scrollBy({ left: dir * 440, behavior: 'smooth' });
   };
+
+  useEffect(() => {
+    const el = milletsRef.current;
+    if (!el) return;
+    const interval = setInterval(() => {
+      if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 10) {
+        el.scrollTo({ left: 0, behavior: 'smooth' });
+      } else {
+        el.scrollBy({ left: 240, behavior: 'smooth' });
+      }
+    }, 2500);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <div style={{ fontFamily: "'Georgia','Times New Roman',serif", background: '#faf6f0' }}>
@@ -121,8 +133,8 @@ export default function Home() {
       </section>
 
       {/* ── PRODUCTS ── */}
-      <section id="products" style={{ position: 'relative', padding: '100px 64px', backgroundImage: 'url(/products-bg.png)', backgroundSize: 'cover', backgroundPosition: 'center', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', inset: 0, background: 'rgba(5,3,0,0.68)', zIndex: 0 }} />
+      <section id="products" style={{ position: 'relative', padding: '100px 64px', backgroundImage: 'url(/products-bg.png)', backgroundSize: 'cover', backgroundPosition: 'center top', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(135deg, rgba(10,40,10,0.88) 0%, rgba(20,70,20,0.80) 30%, rgba(30,90,30,0.75) 60%, rgba(10,50,15,0.88) 100%)', zIndex: 0 }} />
         <div style={{ position: 'relative', zIndex: 1, maxWidth: '1100px', margin: '0 auto' }}>
           <div style={{ color: '#c8960a', fontSize: '12px', letterSpacing: '3px', textTransform: 'uppercase', fontFamily: "'Segoe UI',sans-serif", marginBottom: '12px' }}>Our Products</div>
           <h2 style={{ color: '#fff', fontSize: 'clamp(32px,4vw,48px)', fontWeight: '800', marginBottom: '40px', lineHeight: '1.15' }}>Millet goodness<br />in every pack</h2>
@@ -134,7 +146,12 @@ export default function Home() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(270px,1fr))', gap: '24px' }}>
             {filtered.map(p => (
               <div key={p.id} style={{ background: '#fff', borderRadius: '20px', overflow: 'hidden', boxShadow: '0 4px 20px rgba(90,60,20,0.1)' }}>
-                <div style={{ background: 'linear-gradient(135deg,#e8d8b8,#d4c090)', height: '170px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '72px' }}>{p.emoji}</div>
+                <div style={{ background: 'linear-gradient(135deg,#e8d8b8,#d4c090)', height: '170px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '72px', overflow: 'hidden' }}>
+                  {p.img
+                    ? <img src={p.img} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    : p.emoji
+                  }
+                </div>
                 <div style={{ padding: '22px' }}>
                   <div style={{ color: '#1a0f00', fontWeight: '700', fontSize: '17px', marginBottom: '6px' }}>{p.name}</div>
                   <div style={{ color: '#8a6030', fontSize: '13px', marginBottom: '18px', lineHeight: '1.5', fontFamily: "'Segoe UI',sans-serif" }}>{p.desc}</div>
@@ -169,30 +186,106 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Scroll strip with arrows */}
+        {/* Scrollable product grid */}
         <div style={{ position: 'relative' }}>
           <button onClick={() => scrollMillets(-1)} style={{ ...arrowBtn, left: '12px' }}>←</button>
           <button onClick={() => scrollMillets(1)} style={{ ...arrowBtn, right: '12px' }}>→</button>
-          <div ref={milletsRef} id="millets-scroll" style={{ overflowX: 'auto', overflowY: 'hidden', scrollbarWidth: 'thin', scrollbarColor: '#c8960a #1a0a00', scrollBehavior: 'smooth' }}>
-            <div style={{ display: 'flex', width: 'max-content' }}>
-              {millets.map((m, i) => (
-                <div key={m.name} style={{ flexShrink: 0, width: '220px', overflow: 'hidden' }}>
-                  <div style={{ height: '260px', background: grainBgs[i], position: 'relative', overflow: 'hidden' }}>
-                    {Array.from({ length: 120 }).map((_, j) => (
-                      <div key={j} style={{ position: 'absolute', width: `${2 + (j % 4)}px`, height: `${2 + (j % 4)}px`, borderRadius: '50%', background: ['#e8c878','#c8a050','#d4b060','#a07838','#f0d890','#b89040','#dcc068','#906828'][j % 8], top: `${(j * 13) % 95}%`, left: `${(j * 17) % 95}%`, opacity: 0.6 + (j % 3) * 0.12 }} />
-                    ))}
-                    <div style={{ position: 'absolute', bottom: '-40px', left: '50%', transform: 'translateX(-50%)', width: '200px', height: '200px', borderRadius: '50%', border: '10px solid rgba(120,70,20,0.55)', pointerEvents: 'none' }} />
-                    <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '64px', filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.5))', zIndex: 2 }}>{m.emoji}</div>
-                    <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '80px', background: 'linear-gradient(to top,rgba(15,8,2,0.7),transparent)', zIndex: 3 }} />
+          <div ref={milletsRef} style={{ overflowX: 'auto', overflowY: 'hidden', scrollbarWidth: 'thin', scrollbarColor: '#c8960a #1a0a00', padding: '32px 64px' }}>
+            <div style={{ display: 'flex', gap: '20px', width: 'max-content' }}>
+              {millets.map((m) => (
+                <div key={m.name} style={{
+                  flexShrink: 0, width: '220px',
+                  background: '#fff',
+                  borderRadius: '16px',
+                  overflow: 'hidden',
+                  boxShadow: '0 4px 20px rgba(0,0,0,0.3)',
+                  border: '1px solid rgba(200,150,10,0.2)',
+                  transition: 'transform 0.2s',
+                }}>
+                  {/* Image area */}
+                  <div style={{ height: '180px', position: 'relative', overflow: 'hidden', background: '#f8f4ee' }}>
+                    <div style={{
+                      position: 'absolute', inset: 0,
+                      backgroundImage: m.localImg ? `url(${m.localImg})` : 'url(/millets-varieties.jpg)',
+                      backgroundSize: m.localImg ? 'cover' : m.size,
+                      backgroundPosition: m.localImg ? 'center' : m.pos,
+                      backgroundRepeat: 'no-repeat',
+                      transform: 'scale(1.08)',
+                    }} />
+                    {/* Vignette edges to hide bleed */}
+                    <div style={{ position: 'absolute', inset: 0, boxShadow: 'inset 0 0 40px 20px #f8f4ee', pointerEvents: 'none' }} />
+                    {/* Bottom fade into card */}
+                    <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '48px', background: 'linear-gradient(to top, #fff, transparent)' }} />
+                    {/* Benefit badge top-right */}
+                    <div style={{ position: 'absolute', top: '10px', right: '10px', background: 'rgba(200,150,10,0.92)', color: '#1a0f00', fontSize: '10px', fontWeight: '700', padding: '3px 8px', borderRadius: '10px', fontFamily: "'Segoe UI',sans-serif" }}>{m.benefit}</div>
                   </div>
-                  <div style={{ background: '#1a0f00', padding: '14px 16px 18px', textAlign: 'center' }}>
-                    <div style={{ color: '#fff', fontWeight: '700', fontSize: '14px', marginBottom: '3px', fontFamily: "'Segoe UI',sans-serif" }}>{m.name}</div>
-                    <div style={{ color: '#c8960a', fontSize: '16px', fontWeight: '600', marginBottom: '8px', fontFamily: "'Noto Sans Telugu',sans-serif" }}>{m.telugu}</div>
-                    <span style={{ color: '#c8b898', fontSize: '11px', background: 'rgba(200,150,10,0.12)', border: '1px solid rgba(200,150,10,0.3)', padding: '3px 10px', borderRadius: '12px', display: 'inline-block', fontFamily: "'Segoe UI',sans-serif" }}>{m.benefit}</span>
+                  {/* Info */}
+                  <div style={{ padding: '14px 16px 18px', background: '#fff' }}>
+                    <div style={{ color: '#1a0f00', fontWeight: '800', fontSize: '14px', marginBottom: '2px', fontFamily: "'Segoe UI',sans-serif" }}>{m.name}</div>
+                    <div style={{ color: '#c8960a', fontSize: '15px', fontWeight: '600', marginBottom: '12px', fontFamily: "'Noto Sans Telugu',sans-serif" }}>{m.telugu}</div>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <span style={{ color: '#5a3e28', fontSize: '12px', fontFamily: "'Segoe UI',sans-serif", fontStyle: 'italic' }}>Ancient Grain</span>
+                      <button
+                        onClick={() => addToCart({ id: m.name, name: m.name, price: 120, emoji: '🌾', qty: 1 })}
+                        style={{ background: inCart(m.name) ? '#3a6e20' : '#2d1a0e', color: inCart(m.name) ? '#fff' : '#c8960a', border: 'none', padding: '6px 14px', borderRadius: '8px', cursor: 'pointer', fontWeight: '700', fontSize: '12px', fontFamily: "'Segoe UI',sans-serif" }}
+                      >
+                        {inCart(m.name) ? '✓ Added' : '+ Cart'}
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── ABOUT ── */}
+      <section id="about" style={{ background: 'linear-gradient(135deg,#0d1f0d 0%,#1a2e1a 60%,#0f1a0f 100%)', padding: '100px 64px' }}>
+        <div style={{ maxWidth: '1100px', margin: '0 auto', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '80px', alignItems: 'center' }}>
+          <div>
+            <div style={{ color: '#c8960a', fontSize: '12px', letterSpacing: '3px', textTransform: 'uppercase', fontFamily: "'Segoe UI',sans-serif", marginBottom: '16px' }}>About Us</div>
+            <h2 style={{ color: '#fff', fontSize: 'clamp(32px,4vw,48px)', fontWeight: '800', lineHeight: '1.15', marginBottom: '24px' }}>
+              Who we are &amp; <span style={{ color: '#c8960a', fontStyle: 'italic' }}>why we do this</span>
+            </h2>
+            <p style={{ color: 'rgba(255,255,255,0.85)', fontSize: '16px', lineHeight: '1.8', marginBottom: '20px', fontFamily: "'Segoe UI',sans-serif" }}>
+              {SITE.name} is a home-grown millet brand from Andhra Pradesh, dedicated to bringing the ancient wisdom of nine sacred grains — Chirudhanyalu — back to modern tables.
+            </p>
+            <p style={{ color: 'rgba(255,255,255,0.85)', fontSize: '16px', lineHeight: '1.8', fontFamily: "'Segoe UI',sans-serif" }}>
+              We work directly with local farmers, stone-mill every grain, and sweeten only with natural jaggery. Our mission is simple: real food, real ingredients, real nourishment.
+            </p>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+            {[
+              { icon: '🌾', title: 'Est. ' + FOOTER.established, text: 'Proudly made in Andhra Pradesh' },
+              { icon: '🤝', title: 'Farmer Partners', text: 'Direct sourcing, fair prices' },
+              { icon: '🏆', title: 'Quality First', text: 'Every batch tested with care' },
+              { icon: '💚', title: 'Our Mission', text: 'Reviving ancient grain culture' },
+            ].map(c => (
+              <div key={c.title} style={{ background: 'rgba(200,150,10,0.08)', border: '1px solid rgba(200,150,10,0.25)', borderRadius: '16px', padding: '24px 20px' }}>
+                <div style={{ fontSize: '28px', marginBottom: '8px' }}>{c.icon}</div>
+                <div style={{ color: '#fff', fontWeight: '700', fontSize: '14px', marginBottom: '4px' }}>{c.title}</div>
+                <div style={{ color: 'rgba(255,255,255,0.65)', fontSize: '12px', fontFamily: "'Segoe UI',sans-serif" }}>{c.text}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── CONTACT US ── */}
+      <section id="contact" style={{ background: '#0a1a0a', padding: '100px 64px' }}>
+        <div style={{ maxWidth: '700px', margin: '0 auto', textAlign: 'center' }}>
+          <div style={{ color: '#c8960a', fontSize: '12px', letterSpacing: '3px', textTransform: 'uppercase', fontFamily: "'Segoe UI',sans-serif", marginBottom: '16px' }}>Contact Us</div>
+          <h2 style={{ color: '#fff', fontSize: 'clamp(32px,4vw,48px)', fontWeight: '800', lineHeight: '1.15', marginBottom: '16px' }}>Get in <span style={{ color: '#c8960a', fontStyle: 'italic' }}>touch</span></h2>
+          <p style={{ color: 'rgba(255,255,255,0.65)', fontSize: '15px', marginBottom: '48px', fontFamily: "'Segoe UI',sans-serif" }}>We'd love to hear from you — orders, queries, or just a hello!</p>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', textAlign: 'left' }}>
+            {[['📍', 'Address', CONTACT.address], ['📱', 'Phone', CONTACT.phone], ['✉️', 'Email', CONTACT.email], ['🕐', 'Hours', CONTACT.hours]].map(([icon, label, val]) => (
+              <div key={label} style={{ background: 'rgba(200,150,10,0.08)', border: '1px solid rgba(200,150,10,0.2)', borderRadius: '14px', padding: '20px 22px' }}>
+                <div style={{ fontSize: '24px', marginBottom: '8px' }}>{icon}</div>
+                <div style={{ color: '#c8960a', fontSize: '11px', fontWeight: '700', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: '4px', fontFamily: "'Segoe UI',sans-serif" }}>{label}</div>
+                <div style={{ color: '#fff', fontSize: '14px', fontFamily: "'Segoe UI',sans-serif" }}>{val}</div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -227,22 +320,7 @@ export default function Home() {
         <div style={{ fontSize: '12px', color: '#3a2a1a' }}>© {FOOTER.established} {SITE.name}. All rights reserved.</div>
       </footer>
 
-      {/* ── FLOATING CONTACT ── */}
-      {contactOpen ? (
-        <div style={{ position: 'fixed', bottom: '24px', right: '24px', background: '#1a2e1a', color: '#faf6f0', borderRadius: '16px', padding: '20px 24px', boxShadow: '0 8px 32px rgba(0,0,0,0.35)', zIndex: 99, minWidth: '240px', border: '1px solid #2a4a2a', fontFamily: "'Segoe UI',sans-serif" }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-            <div style={{ color: '#c8960a', fontWeight: '700', fontSize: '14px', letterSpacing: '1px' }}>📞 Contact Us</div>
-            <button onClick={() => setContactOpen(false)} style={{ background: 'none', border: 'none', color: '#6a8060', cursor: 'pointer', fontSize: '16px' }}>✕</button>
-          </div>
-          {[['📍', CONTACT.address], ['📱', CONTACT.phone], ['✉️', CONTACT.email], ['🕐', CONTACT.hours]].map(([icon, text]) => (
-            <div key={text} style={{ display: 'flex', gap: '8px', marginBottom: '8px', fontSize: '13px', color: '#c8b898' }}>
-              <span>{icon}</span><span>{text}</span>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <button onClick={() => setContactOpen(true)} style={{ position: 'fixed', bottom: '24px', right: '24px', background: '#1a2e1a', color: '#c8960a', border: '2px solid #2a4a2a', borderRadius: '50%', width: '52px', height: '52px', fontSize: '22px', cursor: 'pointer', zIndex: 99, boxShadow: '0 4px 16px rgba(0,0,0,0.3)' }}>📞</button>
-      )}
+
     </div>
   );
 }

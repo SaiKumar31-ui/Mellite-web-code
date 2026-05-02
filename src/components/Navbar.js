@@ -48,6 +48,8 @@ export default function Navbar() {
         <button onClick={() => scrollTo('products')} style={{ ...C.link, background: 'none', border: 'none', cursor: 'pointer' }}>Products</button>
         <button onClick={() => scrollTo('millets')} style={{ ...C.link, background: 'none', border: 'none', cursor: 'pointer' }}>Millets</button>
         <button onClick={() => scrollTo('promise')} style={{ ...C.link, background: 'none', border: 'none', cursor: 'pointer' }}>Promise</button>
+        <button onClick={() => scrollTo('about')} style={{ ...C.link, background: 'none', border: 'none', cursor: 'pointer' }}>About</button>
+        <button onClick={() => scrollTo('contact')} style={{ ...C.link, background: 'none', border: 'none', cursor: 'pointer' }}>Contact</button>
         <Link to="/order" style={C.link}>Order</Link>
         <Link to="/order-history" style={C.link}>History</Link>
       </div>
