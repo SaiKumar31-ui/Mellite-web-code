@@ -54,8 +54,8 @@ export default function Order() {
     const snapTotal = total;
     saveOrder(form, snapshot, snapTotal);
     setSavedOrder({ form, items: snapshot, total: snapTotal });
-    setCart([]);
     setSubmitted(true);
+    setTimeout(() => setCart([]), 100);
   };
 
   // ── SUCCESS SCREEN ──

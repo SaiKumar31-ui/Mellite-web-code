@@ -15,8 +15,16 @@ const DEFAULT_PRODUCTS = [
 ];
 
 function load(key, fallback) {
-  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
-  catch { return fallback; }
+  try {
+    const v = localStorage.getItem(key);
+    if (!v) return fallback;
+    const parsed = JSON.parse(v);
+    return parsed !== null && parsed !== undefined ? parsed : fallback;
+  } catch { return fallback; }
+}
+
+function save(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
 }
 
 export function CartProvider({ children }) {
@@ -25,9 +33,9 @@ export function CartProvider({ children }) {
   const [orders, setOrders] = useState(() => load('orders', []));
   const [products, setProducts] = useState(() => load('products', DEFAULT_PRODUCTS));
 
-  useEffect(() => { localStorage.setItem('cart', JSON.stringify(cart)); }, [cart]);
-  useEffect(() => { localStorage.setItem('orders', JSON.stringify(orders)); }, [orders]);
-  useEffect(() => { localStorage.setItem('products', JSON.stringify(products)); }, [products]);
+  useEffect(() => { save('cart', cart); }, [cart]);
+  useEffect(() => { if (orders.length > 0 || localStorage.getItem('orders')) save('orders', orders); }, [orders]);
+  useEffect(() => { save('products', products); }, [products]);
 
   const addToCart = (product) => {
     setCart(prev => {
