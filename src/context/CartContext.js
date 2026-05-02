@@ -34,7 +34,7 @@ export function CartProvider({ children }) {
   const [products, setProducts] = useState(() => load('products', DEFAULT_PRODUCTS));
 
   useEffect(() => { save('cart', cart); }, [cart]);
-  useEffect(() => { if (orders.length > 0 || localStorage.getItem('orders')) save('orders', orders); }, [orders]);
+  useEffect(() => { save('orders', orders); }, [orders]);
   useEffect(() => { save('products', products); }, [products]);
 
   const addToCart = (product) => {
@@ -57,10 +57,14 @@ export function CartProvider({ children }) {
   const removeProduct = (id) => setProducts(prev => prev.filter(p => p.id !== id));
 
   const updateOrderStatus = (id, status) => {
-    setOrders(prev => prev.map(o => o.id === id ? {
-      ...o, status,
-      [`${status.toLowerCase()}At`]: new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }),
-    } : o));
+    setOrders(prev => {
+      const updated = prev.map(o => o.id === id ? {
+        ...o, status,
+        [`${status.toLowerCase()}At`]: new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }),
+      } : o);
+      save('orders', updated);
+      return updated;
+    });
   };
 
   const saveOrder = (form, cartItems, cartTotal) => {
@@ -74,7 +78,11 @@ export function CartProvider({ children }) {
       date: now, placedAt: now,
       status: 'Placed',
     };
-    setOrders(prev => [newOrder, ...prev]);
+    setOrders(prev => {
+      const updated = [newOrder, ...prev];
+      save('orders', updated);
+      return updated;
+    });
 
     const url = process.env.REACT_APP_GOOGLE_SHEET_URL;
     if (url && url !== 'paste_your_apps_script_url_here') {
