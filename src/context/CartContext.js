@@ -56,6 +56,13 @@ export function CartProvider({ children }) {
   const addProduct = (product) => setProducts(prev => [...prev, { ...product, id: Date.now(), price: Number(product.price) }]);
   const removeProduct = (id) => setProducts(prev => prev.filter(p => p.id !== id));
 
+  const syncToSheet = (order) => {
+    const url = process.env.REACT_APP_GOOGLE_SHEET_URL;
+    if (url && url !== 'paste_your_apps_script_url_here') {
+      fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(order) }).catch(() => {});
+    }
+  };
+
   const updateOrderStatus = (id, status) => {
     setOrders(prev => {
       const updated = prev.map(o => o.id === id ? {
@@ -63,6 +70,8 @@ export function CartProvider({ children }) {
         [`${status.toLowerCase()}At`]: new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }),
       } : o);
       save('orders', updated);
+      const changedOrder = updated.find(o => o.id === id);
+      if (changedOrder) syncToSheet(changedOrder);
       return updated;
     });
   };
@@ -83,15 +92,7 @@ export function CartProvider({ children }) {
       save('orders', updated);
       return updated;
     });
-
-    const url = process.env.REACT_APP_GOOGLE_SHEET_URL;
-    if (url && url !== 'paste_your_apps_script_url_here') {
-      fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify(newOrder),
-      }).catch(() => {});
-    }
+    syncToSheet(newOrder);
   };
 
   const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
